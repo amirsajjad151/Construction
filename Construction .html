@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildQuant • Construction Quantities Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .modern-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .modern-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .calc-input {
+            transition: all 0.2s ease;
+        }
+        
+        .calc-input:focus {
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+            outline: none;
+        }
+
+        .nav-active {
+            background-color: #334155;
+            color: white;
+            border-radius: 8px;
+        }
+
+        .result-value {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .construction-bg {
+            background-image: 
+                linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)),
+                url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cg fill-rule=%22evenodd%22%3E%3Cpath fill=%22%23334155%22 fill-opacity=%22008%22 d=%22M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-10V8h-2v16h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 6v-4H4v4H0v2h4v4h2V8h4V6H6z%22/%3E%3C/g%3E%3C/svg%27');
+            background-size: 60px 60px;
+        }
+
+        .section-header {
+            font-size: 1.35rem;
+            letter-spacing: -.025em;
+        }
+
+        .quantity-value {
+            font-size: 2.25rem;
+            line-height: 2.25rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .boq-row {
+            transition: background-color 0.2s ease;
+        }
+        
+        .boq-row:hover {
+            background-color: #1e2937;
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover {
+            background-color: #334155;
+        }
+
+        .modern-shadow {
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 
+                       0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #1e2937, #0f172a);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            padding-right: 3rem;
+        }
+
+        .unit-badge {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            background: #334155;
+            padding: 1px 8px;
+            border-radius: 4px;
+        }
+
+        .calc-tab {
+            position: relative;
+        }
+        
+        .calc-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, #f59e0b, #d97706);
+            border-radius: 3px;
+        }
+
+        .result-glow {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    <!-- Top Navigation -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto">
+            <div class="px-8 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-x-4">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-x-3">
+                        <div class="w-11 h-11 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-900/50">
+                            <i class="fa-solid fa-hard-hat text-white text-3xl"></i>
+                        </div>
+                        <div>
+                            <span class="font-display text-3xl font-semibold tracking-tighter">BuildQuant</span>
+                            <span class="text-amber-500 text-xs font-mono tracking-[3px] block -mt-1">PRO</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Project Name -->
+                    <div class="hidden md:flex items-center bg-slate-900 border border-slate-700 rounded-2xl px-4 py-1.5 text-sm">
+                        <input id="project-name" 
+                               class="bg-transparent border-none focus:outline-none text-slate-300 font-medium w-48" 
+                               value="Riverside Tower Phase 2" 
+                               onchange="saveProjectName()">
+                        <i class="fa-solid fa-edit text-slate-500 ml-2 cursor-pointer hover:text-amber-400" onclick="document.getElementById('project-name').focus()"></i>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-x-3">
+                    <!-- Unit System Toggle -->
+                    <div class="flex items-center bg-slate-900 border border-slate-700 rounded-2xl p-1 text-sm">
+                        <button onclick="setUnitSystem('metric')" id="btn-metric"
+                                class="px-4 py-1.5 rounded-xl flex items-center gap-x-2 text-xs font-semibold transition-all active-unit">
+                            <i class="fa-solid fa-globe"></i>
+                            <span>METRIC</span>
+                        </button>
+                        <button onclick="setUnitSystem('imperial')" id="btn-imperial"
+                                class="px-4 py-1.5 rounded-xl flex items-center gap-x-2 text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all">
+                            <i class="fa-solid fa-ruler-combined"></i>
+                            <span>IMPERIAL</span>
+                        </button>
+                    </div>
+                    
+                    <!-- User / Actions -->
+                    <div class="flex items-center gap-x-2">
+                        <button onclick="saveToLocalStorage()" 
+                                class="flex items-center gap-x-2 px-4 py-2 text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-2xl transition-colors">
+                            <i class="fa-solid fa-save"></i>
+                            <span class="hidden md:inline">Save</span>
+                        </button>
+                        
+                        <button onclick="loadFromLocalStorage()" 
+                                class="flex items-center gap-x-2 px-4 py-2 text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-2xl transition-colors">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span class="hidden md:inline">Load</span>
+                        </button>
+                        
+                        <div class="w-9 h-9 bg-slate-800 border border-slate-700 rounded-2xl flex items-center justify-center cursor-pointer hover:bg-slate-700 transition-colors" onclick="showSettings()">
+                            <i class="fa-solid fa-user text-slate-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="max-w-screen-2xl mx-auto px-6 pt-8 pb-12">
+        <!-- Hero Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="stat-card border border-slate-800 rounded-3xl p-5 flex items-center gap-4">
+                <div class="w-12 h-12 bg-emerald-900/30 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-chart-line text-emerald-400 text-2xl"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-emerald-400 font-semibold tracking-wider">PROJECT TOTAL</div>
+                    <div id="project-total" class="text-3xl font-semibold tabular-nums">$124,850</div>
+                </div>
+            </div>
+            
+            <div class="stat-card border border-slate-800 rounded-3xl p-5 flex items-center gap-4">
+                <div class="w-12 h-12 bg-blue-900/30 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-cubes text-blue-400 text-2xl"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-blue-400 font-semibold tracking-wider">ITEMS IN BOQ</div>
+                    <div id="items-count" class="text-3xl font-semibold tabular-nums">14</div>
+                </div>
+            </div>
+            
+            <div class="stat-card border border-slate-800 rounded-3xl p-5 flex items-center gap-4">
+                <div class="w-12 h-12 bg-amber-900/30 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-weight-hanging text-amber-400 text-2xl"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-amber-400 font-semibold tracking-wider">CONCRETE (m³)</div>
+                    <div id="concrete-total" class="text-3xl font-semibold tabular-nums">87.4</div>
+                </div>
+            </div>
+            
+            <div class="stat-card border border-slate-800 rounded-3xl p-5 flex items-center gap-4">
+                <div class="w-12 h-12 bg-violet-900/30 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-hard-hat text-violet-400 text-2xl"></i>
+                </div>
+                <div>
+                    <div class="text-xs text-violet-400 font-semibold tracking-wider">COMPLETION</div>
+                    <div class="flex items-baseline gap-1">
+                        <div class="text-3xl font-semibold">68</div>
+                        <div class="text-sm text-slate-400">%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Sidebar Navigation -->
+            <div class="lg:col-span-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-2 sticky top-24">
+                    <div class="px-3 py-2 text-xs font-semibold text-slate-500 tracking-widest mb-1">CALCULATORS</div>
+                    
+                    <div onclick="switchCalculator('concrete')" class="nav-item flex items-center gap-x-3 px-4 py-3 rounded-2xl cursor-pointer mb-1 nav-active" id="nav-concrete">
+                        <i class="fa-solid fa-cube w-5 text-amber-400"></i>
+                        <span class="font-medium">Concrete Volume</span>
+                    </div>
+                    
+                    <div onclick="switchCalculator('masonry')" class="nav-item flex items-center gap-x-3 px-4 py-3 rounded-2xl cursor-pointer mb-1" id="nav-masonry">
+                        <i class="fa-solid fa-th-large w-5 text-orange-400"></i>
+                        <span class="font-medium">Brick &amp; Block</span>
+                    </div>
+                    
+                    <div onclick="switchCalculator('steel')" class="nav-item flex items-center gap-x-3 px-4 py-3 rounded-2xl cursor-pointer mb-1" id="nav-steel">
+                        <i class="fa-solid fa-grip-lines w-5 text-sky-400"></i>
+                        <span class="font-medium">Reinforcement Steel</span>
+                    </div>
+                    
+                    <div onclick="switchCalculator('tiles')" class="nav-item flex items-center gap-x-3 px-4 py-3 rounded-2xl cursor-pointer mb-1" id="nav-tiles">
+                        <i class="fa-solid fa-border-all w-5 text-emerald-400"></i>
+                        <span class="font-medium">Flooring &amp; Tiles</span>
+                    </div>
+                    
+                    <div onclick="switchCalculator('paint')" class="nav-item flex items-center gap-x-3 px-4 py-3 rounded-2xl cursor-pointer mb-1" id="nav-paint">
+                        <i class="fa-solid fa-paint-brush w-5 text-pink-400"></i>
+                        <span class="font-medium">Painting &amp; Plaster</span>
+                    </div>
+                    
+                    <div onclick="switchCalculator('general')" class="nav-item flex items-center gap-x-3 px-4 py-3 rounded-2xl cursor-pointer" id="nav-general">
+                        <i class="fa-solid fa-calculator w-5 text-violet-400"></i>
+                        <span class="font-medium">General Area/Volume</span>
+                    </div>
+                    
+                    <div class="my-3 border-t border-slate-800"></div>
+                    
+                    <div onclick="showBOQ()" class="nav-item flex items-center justify-between px-4 py-3 rounded-2xl cursor-pointer bg-slate-800 hover:bg-slate-700">
+                        <div class="flex items-center gap-x-3">
+                            <i class="fa-solid fa-list-check w-5 text-white"></i>
+                            <span class="font-semibold">Project BOQ</span>
+                        </div>
+                        <span id="boq-count-badge" class="bg-amber-500 text-black text-xs font-bold px-2.5 py-0.5 rounded-full">14</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Calculator Area -->
+            <div class="lg:col-span-6">
+                <div id="calculator-panel" class="bg-slate-900 border border-slate-800 rounded-3xl p-8 modern-shadow">
+                    <!-- Dynamic content injected here by JS -->
+                </div>
+            </div>
+            
+            <!-- Live Results Sidebar -->
+            <div class="lg:col-span-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sticky top-24 modern-shadow">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <span class="font-semibold text-lg">Live Results</span>
+                            <span id="current-calc-name" class="block text-xs text-amber-400">CONCRETE VOLUME</span>
+                        </div>
+                        <div class="px-3 py-1 bg-slate-800 rounded-2xl text-xs font-mono text-emerald-400">LIVE</div>
+                    </div>
+                    
+                    <div id="results-panel" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <div class="mt-6 pt-6 border-t border-slate-800">
+                        <button onclick="addCurrentToBOQ()" 
+                                class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-semibold rounded-2xl flex items-center justify-center gap-x-2 transition-all active:scale-[0.985]">
+                            <i class="fa-solid fa-plus"></i>
+                            <span class="font-semibold">ADD TO PROJECT BOQ</span>
+                        </button>
+                        
+                        <div class="text-center mt-3">
+                            <button onclick="resetCurrentCalculator()" 
+                                    class="text-xs text-slate-400 hover:text-slate-300 flex items-center gap-x-1 mx-auto transition-colors">
+                                <i class="fa-solid fa-undo text-xs"></i>
+                                <span>Reset values</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Quick BOQ Preview -->
+        <div class="mt-8">
+            <div class="flex items-center justify-between mb-4 px-1">
+                <div class="flex items-center gap-x-3">
+                    <h3 class="font-semibold text-xl">Bill of Quantities</h3>
+                    <span class="text-xs bg-slate-800 text-slate-400 px-3 py-1 rounded-full font-mono">14 ITEMS • $124,850</span>
+                </div>
+                <div class="flex gap-x-2">
+                    <button onclick="exportToCSV()" 
+                            class="px-4 py-2 text-sm font-medium flex items-center gap-x-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-2xl transition-colors">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button onclick="printBOQ()" 
+                            class="px-4 py-2 text-sm font-medium flex items-center gap-x-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-2xl transition-colors">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Print</span>
+                    </button>
+                    <button onclick="showBOQ()" 
+                            class="px-5 py-2 text-sm font-semibold bg-white text-slate-900 rounded-2xl flex items-center gap-x-2 hover:bg-amber-50 transition-all">
+                        <span>View Full BOQ</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mini BOQ Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-xs uppercase tracking-widest text-slate-400">
+                            <th class="px-6 py-4 text-left font-normal">Item</th>
+                            <th class="px-4 py-4 text-right font-normal">Qty</th>
+                            <th class="px-4 py-4 text-right font-normal">Unit</th>
+                            <th class="px-4 py-4 text-right font-normal">Rate</th>
+                            <th class="px-6 py-4 text-right font-normal">Amount</th>
+                            <th class="w-10"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="mini-boq-body" class="text-sm divide-y divide-slate-800">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Full BOQ Modal -->
+    <div id="boq-modal" class="hidden fixed inset-0 bg-black/70 z-[100] flex items-center justify-center p-6">
+        <div onclick="event.target.id === 'boq-modal' && hideBOQ()" class="absolute inset-0"></div>
+        
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col relative z-10">
+            <!-- Modal Header -->
+            <div class="px-8 py-6 border-b border-slate-700 flex justify-between items-center">
+                <div>
+                    <span class="font-display text-2xl font-semibold">Bill of Quantities</span>
+                    <span id="modal-project-name" class="ml-3 text-sm text-slate-400"></span>
+                </div>
+                <div class="flex items-center gap-x-3">
+                    <div class="px-4 py-1.5 bg-emerald-900/30 text-emerald-400 text-sm font-semibold rounded-2xl flex items-center">
+                        <i class="fa-solid fa-check-double mr-2"></i>
+                        <span id="modal-total-items">14 items</span>
+                    </div>
+                    <button onclick="hideBOQ()" class="text-slate-400 hover:text-white p-2">
+                        <i class="fa-solid fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-auto p-8">
+                <table class="w-full">
+                    <thead class="sticky top-0 bg-slate-900">
+                        <tr class="text-xs uppercase text-slate-400 border-b border-slate-700">
+                            <th class="px-5 py-3 text-left font-medium">#</th>
+                            <th class="px-5 py-3 text-left font-medium">Description</th>
+                            <th class="px-5 py-3 text-right font-medium">Quantity</th>
+                            <th class="px-5 py-3 text-right font-medium">Unit</th>
+                            <th class="px-5 py-3 text-right font-medium">Unit Rate ($)</th>
+                            <th class="px-5 py-3 text-right font-medium">Amount ($)</th>
+                            <th class="px-2 py-3 w-8"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="full-boq-body" class="divide-y divide-slate-800 text-sm">
+                        <!-- JS populated rows -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="px-8 py-6 border-t border-slate-700 bg-slate-950 rounded-b-3xl flex justify-between items-center">
+                <div>
+                    <div class="text-xs text-slate-400">GRAND TOTAL</div>
+                    <div id="modal-grand-total" class="text-4xl font-semibold tabular-nums text-white">$124,850</div>
+                </div>
+                
+                <div class="flex gap-x-3">
+                    <button onclick="clearAllBOQ()" class="px-6 py-3 text-sm font-medium border border-red-900/70 hover:bg-red-900/10 text-red-400 rounded-2xl flex items-center gap-x-2">
+                        <i class="fa-solid fa-trash"></i>
+                        <span>Clear All</span>
+                    </button>
+                    <button onclick="exportToCSV()" class="px-6 py-3 text-sm font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-2xl flex items-center gap-x-2">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button onclick="printBOQ()" class="px-6 py-3 text-sm font-semibold bg-white hover:bg-amber-50 text-slate-900 rounded-2xl flex items-center gap-x-2">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Print BOQ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Tailwind Script
+        function initializeTailwind() {
+            document.documentElement.style.setProperty('--accent', '#f59e0b');
+            
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            'display': ['Space Grotesk', 'system-ui', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        }
+        
+        // Global State
+        let currentCalculator = 'concrete';
+        let unitSystem = 'metric';
+        let boqItems = [];
+        let currentResults = {};
+        
+        // Unit conversions
+        const conversions = {
+            metric: {
+                length: 'm',
+                area: 'm²',
+                volume: 'm³',
+                weight: 'kg'
+            },
+            imperial: {
+                length: 'ft',
+                area: 'sq ft',
+                volume: 'cu yd',
+                weight: 'lb'
+            }
+        };
+        
+        function convertValue(value, fromUnit, toUnit) {
+            if (fromUnit === toUnit) return value;
+            
+            // Length conversions
+            if (fromUnit === 'm' && toUnit === 'ft') return value * 3.28084;
+            if (fromUnit === 'ft' && toUnit === 'm') return value / 3.28084;
+            
+            // Area
+            if (fromUnit === 'm²' && toUnit === 'sq ft') return value * 10.7639;
+            if (fromUnit === 'sq ft' && toUnit === 'm²') return value / 10.7639;
+            
+            // Volume
+            if (fromUnit === 'm³' && toUnit === 'cu yd') return value * 1.30795;
+            if (fromUnit === 'cu yd' && toUnit === 'm³') return value / 1.30795;
+            
+            // Weight
+            if (fromUnit === 'kg' && toUnit === 'lb') return value * 2.20462;
+            if (fromUnit === 'lb' && toUnit === 'kg') return value / 2.20462;
+            
+            return value;
+        }
+        
+        function getUnit(type) {
+            return conversions[unitSystem][type] || '';
+        }
+        
+        // Initialize everything
+        function initializeApp() {
+            initializeTailwind();
+            
+            // Set initial active nav
+            document.getElementById('nav-concrete').classList.add('nav-active', 'bg-slate-800');
+            
+            // Load saved project if exists
+            loadFromLocalStorage(true);
+            
+            // Render initial calculator
+            switchCalculator('concrete');
+            
+            // Update stats
+            updateProjectStats();
+            
+            // Initial mini BOQ
+            renderMiniBOQ();
+            
+            // Set initial unit buttons
+            document.getElementById('btn-metric').classList.add('bg-slate-700', 'text-white');
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    const firstInput = document.querySelector('#calculator-panel input');
+                    if (firstInput) firstInput.focus();
+                }
+            });
+            
+            // Auto-save every 30 seconds
+            setInterval(() => {
+                if (boqItems.length > 0) {
+                    localStorage.setItem('buildquant_boq', JSON.stringify(boqItems));
+                }
+            }, 30000);
+            
+            console.log('%c[BuildQuant] Modern construction calculator initialized', 'color:#64748b');
+        }
+        
+        function setUnitSystem(system) {
+            unitSystem = system;
+            
+            // Update toggle buttons
+            const metricBtn = document.getElementById('btn-metric');
+            const imperialBtn = document.getElementById('btn-imperial');
+            
+            if (system === 'metric') {
+                metricBtn.classList.add('bg-slate-700', 'text-white');
+                metricBtn.classList.remove('text-slate-400');
+                imperialBtn.classList.remove('bg-slate-700', 'text-white');
+                imperialBtn.classList.add('text-slate-400');
+            } else {
+                imperialBtn.classList.add('bg-slate-700', 'text-white');
+                imperialBtn.classList.remove('text-slate-400');
+                metricBtn.classList.remove('bg-slate-700', 'text-white');
+                metricBtn.classList.add('text-slate-400');
+            }
+            
+            // Re-render current calculator with new units
+            switchCalculator(currentCalculator);
+            
+            // Update all displayed values
+            updateAllDisplays();
+        }
+        
+        function switchCalculator(type) {
+            currentCalculator = type;
+            
+            // Update nav active state
+            document.querySelectorAll('[id^="nav-"]').forEach(el => {
+                el.classList.remove('nav-active', 'bg-slate-800');
+                if (el.id === `nav-${type}`) {
+                    el.classList.add('nav-active', 'bg-slate-800');
+                }
+            });
+            
+            // Render the calculator form
+            renderCalculator(type);
+            
+            // Clear previous results
+            document.getElementById('results-panel').innerHTML = '';
+            currentResults = {};
+        }
+        
+        function renderCalculator(type) {
+            const panel = document.getElementById('calculator-panel');
+            const resultsPanel = document.getElementById('results-panel');
+            let html = '';
+            
+            document.getElementById('current-calc-name').innerHTML = type.toUpperCase().replace('-', ' ');
+            
+            switch(type) {
+                case 'concrete':
+                    html = `
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-display text-3xl font-semibold">Concrete Volume</span>
+                                    <p class="text-slate-400 text-sm mt-1">Calculate volume + material estimates</p>
+                                </div>
+                                <div class="px-4 py-1 bg-amber-900/30 text-amber-400 text-xs font-mono rounded-2xl flex items-center">
+                                    <i class="fa-solid fa-cube mr-1.5"></i>
+                                    <span>STRUCTURAL</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 gap-5">
+                            <!-- Element Type -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">ELEMENT TYPE</label>
+                                <select id="concrete-type" onchange="calculateConcrete()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-sm focus:border-amber-500">
+                                    <option value="slab">Slab / Floor</option>
+                                    <option value="beam">Beam</option>
+                                    <option value="column">Column / Pier</option>
+                                    <option value="footing">Footing / Foundation</option>
+                                    <option value="wall">Retaining Wall</option>
+                                </select>
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">LENGTH</label>
+                                    <input type="number" id="concrete-length" value="12" step="0.1" oninput="calculateConcrete()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-amber-500">
+                                    <span class="unit-badge">${getUnit('length')}</span>
+                                </div>
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WIDTH / BREADTH</label>
+                                    <input type="number" id="concrete-width" value="4.5" step="0.1" oninput="calculateConcrete()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-amber-500">
+                                    <span class="unit-badge">${getUnit('length')}</span>
+                                </div>
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">DEPTH / HEIGHT</label>
+                                    <input type="number" id="concrete-depth" value="0.25" step="0.01" oninput="calculateConcrete()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-amber-500">
+                                    <span class="unit-badge">${getUnit('length')}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WASTE FACTOR</label>
+                                    <div class="flex items-center gap-x-3">
+                                        <input type="range" id="concrete-waste" min="0" max="15" step="0.5" value="5" 
+                                               oninput="calculateConcrete(); document.getElementById('waste-val').innerHTML = this.value + '%'" 
+                                               class="flex-1 accent-amber-500">
+                                        <div class="w-14 text-center">
+                                            <span id="waste-val" class="font-mono text-lg font-semibold text-amber-400">5%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">MIX RATIO</label>
+                                    <select id="concrete-mix" onchange="calculateConcrete()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-sm focus:border-amber-500">
+                                        <option value="1:1.5:3">M25 (1:1.5:3)</option>
+                                        <option value="1:2:4" selected>M20 (1:2:4)</option>
+                                        <option value="1:3:6">M15 (1:3:6)</option>
+                                        <option value="1:4:8">M10 (1:4:8)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'masonry':
+                    html = `
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-display text-3xl font-semibold">Brick &amp; Block Masonry</span>
+                                    <p class="text-slate-400 text-sm mt-1">Walls, partitions &amp; structures</p>
+                                </div>
+                                <div class="px-4 py-1 bg-orange-900/30 text-orange-400 text-xs font-mono rounded-2xl flex items-center">
+                                    <i class="fa-solid fa-th-large mr-1.5"></i>
+                                    <span>MASONRY</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 gap-5">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WALL LENGTH</label>
+                                    <input type="number" id="masonry-length" value="18" step="0.1" oninput="calculateMasonry()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-orange-500">
+                                    <span class="unit-badge">${getUnit('length')}</span>
+                                </div>
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WALL HEIGHT</label>
+                                    <input type="number" id="masonry-height" value="3.2" step="0.1" oninput="calculateMasonry()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-orange-500">
+                                    <span class="unit-badge">${getUnit('length')}</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">THICKNESS</label>
+                                <div class="flex gap-2">
+                                    <div onclick="selectMasonryThickness(this, 100)" class="thickness-option flex-1 cursor-pointer border border-slate-700 hover:border-orange-500 px-3 py-2.5 rounded-2xl text-center text-sm" data-value="100">
+                                        <div class="font-semibold">100mm</div>
+                                        <div class="text-[10px] text-slate-500">Half brick</div>
+                                    </div>
+                                    <div onclick="selectMasonryThickness(this, 200)" class="thickness-option flex-1 cursor-pointer border border-orange-500 px-3 py-2.5 rounded-2xl text-center text-sm bg-orange-900/10" data-value="200">
+                                        <div class="font-semibold">200mm</div>
+                                        <div class="text-[10px] text-slate-500">Full brick</div>
+                                    </div>
+                                    <div onclick="selectMasonryThickness(this, 300)" class="thickness-option flex-1 cursor-pointer border border-slate-700 hover:border-orange-500 px-3 py-2.5 rounded-2xl text-center text-sm" data-value="300">
+                                        <div class="font-semibold">300mm</div>
+                                        <div class="text-[10px] text-slate-500">Double brick</div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="masonry-thickness" value="200">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">BRICK SIZE</label>
+                                    <select id="brick-size" onchange="calculateMasonry()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-sm focus:border-orange-500">
+                                        <option value="190x90x90">Standard (190×90×90 mm)</option>
+                                        <option value="190x90x190">Modular (190×90×190 mm)</option>
+                                        <option value="215x102.5x65">UK (215×102.5×65 mm)</option>
+                                        <option value="custom">Custom Size...</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WASTE %</label>
+                                    <div class="flex items-center gap-x-3">
+                                        <input type="range" id="masonry-waste" min="0" max="20" step="1" value="8" 
+                                               oninput="calculateMasonry(); document.getElementById('masonry-waste-val').innerHTML = this.value + '%'" 
+                                               class="flex-1 accent-orange-500">
+                                        <div class="w-14 text-center">
+                                            <span id="masonry-waste-val" class="font-mono text-lg font-semibold text-orange-400">8%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'steel':
+                    html = `
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-display text-3xl font-semibold">Reinforcement Steel</span>
+                                    <p class="text-slate-400 text-sm mt-1">Rebar quantity &amp; weight estimator</p>
+                                </div>
+                                <div class="px-4 py-1 bg-sky-900/30 text-sky-400 text-xs font-mono rounded-2xl flex items-center">
+                                    <i class="fa-solid fa-grip-lines mr-1.5"></i>
+                                    <span>REBAR</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-5">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">BAR DIAMETER</label>
+                                    <div class="grid grid-cols-5 gap-1.5">
+                                        ${[8,10,12,16,20,25,32].map(d => `
+                                            <div onclick="selectBarDiameter(${d}, this)" class="bar-diameter-option cursor-pointer text-center py-2 border border-slate-700 hover:border-sky-400 rounded-xl text-xs font-semibold ${d === 12 ? 'border-sky-400 bg-sky-900/20' : ''}" data-dia="${d}">
+                                                Ø${d}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <input type="hidden" id="steel-diameter" value="12">
+                                </div>
+                                
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">LENGTH PER BAR</label>
+                                    <input type="number" id="steel-length" value="6" step="0.1" oninput="calculateSteel()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-sky-500">
+                                    <span class="unit-badge">${getUnit('length')}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">NUMBER OF BARS</label>
+                                    <input type="number" id="steel-number" value="24" step="1" oninput="calculateSteel()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-sky-500">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WASTE %</label>
+                                    <div class="flex items-center gap-x-3">
+                                        <input type="range" id="steel-waste" min="0" max="15" step="0.5" value="3" 
+                                               oninput="calculateSteel(); document.getElementById('steel-waste-val').innerHTML = this.value + '%'" 
+                                               class="flex-1 accent-sky-500">
+                                        <div class="w-14 text-center">
+                                            <span id="steel-waste-val" class="font-mono text-lg font-semibold text-sky-400">3%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-slate-950 border border-slate-700 rounded-2xl p-4 text-xs">
+                                <div class="flex justify-between text-slate-400">
+                                    <div>Formula used:</div>
+                                    <div class="font-mono text-sky-300">Weight (kg) = N × L × (d² ÷ 162.2)</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'tiles':
+                    html = `
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-display text-3xl font-semibold">Flooring &amp; Tiles</span>
+                                    <p class="text-slate-400 text-sm mt-1">Ceramic, porcelain, natural stone</p>
+                                </div>
+                                <div class="px-4 py-1 bg-emerald-900/30 text-emerald-400 text-xs font-mono rounded-2xl flex items-center">
+                                    <i class="fa-solid fa-border-all mr-1.5"></i>
+                                    <span>FLOORING</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 gap-5">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">FLOOR LENGTH</label>
+                                    <input type="number" id="tiles-length" value="8.5" step="0.1" oninput="calculateTiles()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-emerald-500">
+                                    <span class="unit-badge">${getUnit('length')}</span>
+                                </div>
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">FLOOR WIDTH</label>
+                                    <input type="number" id="tiles-width" value="5.2" step="0.1" oninput="calculateTiles()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-emerald-500">
+                                    <span class="unit-badge">${getUnit('length')}</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">TILE SIZE</label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <div onclick="selectTileSize('600x600', this)" class="tile-size-option cursor-pointer border border-emerald-400 bg-emerald-900/10 px-3 py-2 rounded-2xl text-center text-xs" data-size="600x600">
+                                        <div class="font-semibold">600×600</div>
+                                        <div class="text-emerald-300 text-[10px]">mm</div>
+                                    </div>
+                                    <div onclick="selectTileSize('300x600', this)" class="tile-size-option cursor-pointer border border-slate-700 hover:border-emerald-400 px-3 py-2 rounded-2xl text-center text-xs" data-size="300x600">
+                                        <div class="font-semibold">300×600</div>
+                                        <div class="text-emerald-300 text-[10px]">mm</div>
+                                    </div>
+                                    <div onclick="selectTileSize('300x300', this)" class="tile-size-option cursor-pointer border border-slate-700 hover:border-emerald-400 px-3 py-2 rounded-2xl text-center text-xs" data-size="300x300">
+                                        <div class="font-semibold">300×300</div>
+                                        <div class="text-emerald-300 text-[10px]">mm</div>
+                                    </div>
+                                    <div onclick="selectTileSize('custom', this)" class="tile-size-option cursor-pointer border border-slate-700 hover:border-emerald-400 px-3 py-2 rounded-2xl text-center text-xs" data-size="custom">
+                                        <div class="font-semibold">Custom</div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="tile-size" value="600x600">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WASTE FACTOR</label>
+                                    <div class="flex items-center gap-x-3">
+                                        <input type="range" id="tiles-waste" min="0" max="15" step="0.5" value="7" 
+                                               oninput="calculateTiles(); document.getElementById('tiles-waste-val').innerHTML = this.value + '%'" 
+                                               class="flex-1 accent-emerald-500">
+                                        <div class="w-14 text-center">
+                                            <span id="tiles-waste-val" class="font-mono text-lg font-semibold text-emerald-400">7%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">GROUT JOINT (mm)</label>
+                                    <input type="number" id="grout-joint" value="3" step="0.5" oninput="calculateTiles()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-emerald-500">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'paint':
+                    html = `
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-display text-3xl font-semibold">Painting &amp; Plastering</span>
+                                    <p class="text-slate-400 text-sm mt-1">Wall finishes estimator</p>
+                                </div>
+                                <div class="px-4 py-1 bg-pink-900/30 text-pink-400 text-xs font-mono rounded-2xl flex items-center">
+                                    <i class="fa-solid fa-paint-brush mr-1.5"></i>
+                                    <span>FINISHES</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-5">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WALL AREA (or calculate)</label>
+                                    <input type="number" id="paint-area" value="145" step="1" oninput="calculatePaint()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-pink-500">
+                                    <span class="unit-badge">${getUnit('area')}</span>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">NUMBER OF COATS</label>
+                                    <div class="flex gap-1">
+                                        <div onclick="selectCoats(1, this)" class="coat-option flex-1 cursor-pointer text-center border border-pink-400 bg-pink-900/10 py-2 rounded-2xl text-sm font-semibold" data-coats="1">1</div>
+                                        <div onclick="selectCoats(2, this)" class="coat-option flex-1 cursor-pointer text-center border border-slate-700 hover:border-pink-400 py-2 rounded-2xl text-sm font-semibold" data-coats="2">2</div>
+                                        <div onclick="selectCoats(3, this)" class="coat-option flex-1 cursor-pointer text-center border border-slate-700 hover:border-pink-400 py-2 rounded-2xl text-sm font-semibold" data-coats="3">3</div>
+                                    </div>
+                                    <input type="hidden" id="paint-coats" value="2">
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">COVERAGE (m²/L per coat)</label>
+                                    <input type="number" id="paint-coverage" value="11" step="0.5" oninput="calculatePaint()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-pink-500">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WASTE %</label>
+                                    <div class="flex items-center gap-x-3">
+                                        <input type="range" id="paint-waste" min="0" max="20" step="1" value="10" 
+                                               oninput="calculatePaint(); document.getElementById('paint-waste-val').innerHTML = this.value + '%'" 
+                                               class="flex-1 accent-pink-500">
+                                        <div class="w-14 text-center">
+                                            <span id="paint-waste-val" class="font-mono text-lg font-semibold text-pink-400">10%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-xs bg-slate-950 border border-slate-700 p-3 rounded-2xl flex items-center text-slate-400">
+                                <i class="fa-solid fa-info-circle mr-2 text-pink-300"></i>
+                                <span>Typical interior paint coverage: 10–12 m² per litre per coat</span>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'general':
+                    html = `
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-display text-3xl font-semibold">General Calculator</span>
+                                    <p class="text-slate-400 text-sm mt-1">Area, volume &amp; custom quantities</p>
+                                </div>
+                                <div class="px-4 py-1 bg-violet-900/30 text-violet-400 text-xs font-mono rounded-2xl flex items-center">
+                                    <i class="fa-solid fa-calculator mr-1.5"></i>
+                                    <span>GENERAL</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-2 tracking-wider">CALCULATION TYPE</label>
+                                <div class="flex gap-2">
+                                    <div onclick="selectGeneralType('area', this)" class="general-type-option flex-1 cursor-pointer border border-violet-400 bg-violet-900/10 px-4 py-2.5 rounded-2xl text-center" data-type="area">
+                                        <i class="fa-solid fa-square mb-1 block text-lg"></i>
+                                        <div class="font-semibold text-sm">Area</div>
+                                    </div>
+                                    <div onclick="selectGeneralType('volume', this)" class="general-type-option flex-1 cursor-pointer border border-slate-700 hover:border-violet-400 px-4 py-2.5 rounded-2xl text-center" data-type="volume">
+                                        <i class="fa-solid fa-cube mb-1 block text-lg"></i>
+                                        <div class="font-semibold text-sm">Volume</div>
+                                    </div>
+                                    <div onclick="selectGeneralType('perimeter', this)" class="general-type-option flex-1 cursor-pointer border border-slate-700 hover:border-violet-400 px-4 py-2.5 rounded-2xl text-center" data-type="perimeter">
+                                        <i class="fa-solid fa-border-all mb-1 block text-lg"></i>
+                                        <div class="font-semibold text-sm">Perimeter</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="general-inputs" class="grid grid-cols-3 gap-4">
+                                <!-- Dynamic inputs populated by JS -->
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="input-wrapper">
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">WASTE / CONTINGENCY %</label>
+                                    <input type="number" id="general-waste" value="5" step="0.5" oninput="calculateGeneral()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-violet-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 tracking-wider">UNIT PRICE ($)</label>
+                                    <input type="number" id="general-rate" value="25" step="0.5" oninput="calculateGeneral()" 
+                                           class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-3 text-lg font-medium focus:border-violet-500">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            panel.innerHTML = html;
+            
+            // Initialize specific listeners after render
+            setTimeout(() => {
+                initializeCalculatorListeners(type);
+                // Trigger initial calculation
+                if (type === 'concrete') calculateConcrete();
+                else if (type === 'masonry') calculateMasonry();
+                else if (type === 'steel') calculateSteel();
+                else if (type === 'tiles') calculateTiles();
+                else if (type === 'paint') calculatePaint();
+                else if (type === 'general') {
+                    selectGeneralType('area', document.querySelector('.general-type-option'));
+                    calculateGeneral();
+                }
+            }, 50);
+        }
+        
+        function initializeCalculatorListeners(type) {
+            // Add any specific listeners not covered by oninput attributes
+            if (type === 'masonry') {
+                // Set default thickness selection
+                const defaultThickness = document.querySelector('.thickness-option[data-value="200"]');
+                if (defaultThickness) defaultThickness.classList.add('border-orange-400', 'bg-orange-900/10');
+            }
+            
+            if (type === 'steel') {
+                // Default bar already selected in HTML
+            }
+            
+            if (type === 'tiles') {
+                // Default tile size already styled
+            }
+            
+            if (type === 'paint') {
+                // Set default coats
+                const defaultCoat = document.querySelector('.coat-option[data-coats="2"]');
+                if (defaultCoat) defaultCoat.classList.add('border-pink-400', 'bg-pink-900/10');
+            }
+        }
+        
+        // ==================== CALCULATION FUNCTIONS ====================
+        
+        function calculateConcrete() {
+            const length = parseFloat(document.getElementById('concrete-length').value) || 0;
+            const width = parseFloat(document.getElementById('concrete-width').value) || 0;
+            const depth = parseFloat(document.getElementById('concrete-depth').value) || 0;
+            const waste = parseFloat(document.getElementById('concrete-waste').value) || 0;
+            const mix = document.getElementById('concrete-mix').value;
+            
+            // Volume calculation (m³)
+            let volume = length * width * depth;
+            const volumeWithWaste = volume * (1 + waste / 100);
+            
+            // Convert if imperial
+            let displayVolume = volumeWithWaste;
+            let displayUnit = getUnit('volume');
+            
+            if (unitSystem === 'imperial') {
+                displayVolume = convertValue(volumeWithWaste, 'm³', 'cu yd');
+            }
+            
+            // Material estimates (rough)
+            let cementBags = 0;
+            let sandM3 = 0;
+            let aggregateM3 = 0;
+            
+            // Simple mix ratio calculations (approximate)
+            const ratios = {
+                '1:1.5:3': { cement: 8.1, sand: 0.45, agg: 0.9 },
+                '1:2:4': { cement: 6.3, sand: 0.44, agg: 0.88 },
+                '1:3:6': { cement: 4.4, sand: 0.46, agg: 0.92 },
+                '1:4:8': { cement: 3.3, sand: 0.47, agg: 0.94 }
+            };
+            
+            const ratioData = ratios[mix] || ratios['1:2:4'];
+            cementBags = Math.ceil(volumeWithWaste * ratioData.cement);
+            sandM3 = volumeWithWaste * ratioData.sand;
+            aggregateM3 = volumeWithWaste * ratioData.agg;
+            
+            // Update results
+            currentResults = {
+                type: 'concrete',
+                description: `${document.getElementById('concrete-type').value.toUpperCase()} - ${length}×${width}×${depth}m`,
+                quantity: displayVolume.toFixed(2),
+                unit: displayUnit,
+                volume: volumeWithWaste,
+                cementBags: cementBags,
+                sand: sandM3.toFixed(2),
+                aggregate: aggregateM3.toFixed(2),
+                waste: waste
+            };
+            
+            // Render results
+            renderResultsPanel(`
+                <div class="space-y-4">
+                    <div>
+                        <div class="text-xs text-slate-400">NET VOLUME</div>
+                        <div class="quantity-value text-white">${displayVolume.toFixed(2)} <span class="text-base font-normal text-slate-400">${displayUnit}</span></div>
+                    </div>
+                    
+                    <div class="pt-3 border-t border-slate-700">
+                        <div class="grid grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <div class="text-emerald-400">CEMENT</div>
+                                <div class="font-semibold text-lg">${cementBags} <span class="text-xs">bags</span></div>
+                            </div>
+                            <div>
+                                <div class="text-orange-400">SAND</div>
+                                <div class="font-semibold text-lg">${sandM3.toFixed(1)} <span class="text-xs">m³</span></div>
+                            </div>
+                            <div>
+                                <div class="text-amber-400">AGGREGATE</div>
+                                <div class="font-semibold text-lg">${aggregateM3.toFixed(1)} <span class="text-xs">m³</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-950 px-4 py-2.5 rounded-2xl text-xs flex justify-between items-center">
+                        <span class="text-slate-400">Mix Ratio</span> 
+                        <span class="font-mono text-amber-300">${mix}</span>
+                    </div>
+                </div>
+            `);
+            
+            updateProjectStats();
+        }
+        
+        function calculateMasonry() {
+            const length = parseFloat(document.getElementById('masonry-length').value) || 0;
+            const height = parseFloat(document.getElementById('masonry-height').value) || 0;
+            const thickness = parseFloat(document.getElementById('masonry-thickness').value) || 200;
+            const waste = parseFloat(document.getElementById('masonry-waste').value) || 0;
+            const brickSize = document.getElementById('brick-size').value;
+            
+            let brickL = 190, brickW = 90, brickH = 90;
+            
+            if (brickSize === '190x90x190') { brickL = 190; brickW = 90; brickH = 190; }
+            else if (brickSize === '215x102.5x65') { brickL = 215; brickW = 102.5; brickH = 65; }
+            else if (brickSize === 'custom') {
+                // Could add prompt but skip for now
+            }
+            
+            const joint = 10; // mm mortar joint
+            
+            // Number of bricks calculation
+            const bricksAlongLength = Math.ceil((length * 1000) / (brickL + joint));
+            const bricksAlongHeight = Math.ceil((height * 1000) / (brickH + joint));
+            
+            let bricksPerLayer;
+            if (thickness <= 100) bricksPerLayer = bricksAlongLength;
+            else if (thickness <= 200) bricksPerLayer = bricksAlongLength * 2;
+            else bricksPerLayer = bricksAlongLength * 3;
+            
+            let totalBricks = bricksAlongLength * bricksAlongHeight * (thickness / 100);
+            totalBricks = Math.ceil(totalBricks * (1 + waste / 100));
+            
+            // Volume of masonry
+            const wallVolume = length * height * (thickness / 1000);
+            
+            let displayQty = totalBricks;
+            let displayUnit = 'bricks';
+            
+            if (unitSystem === 'imperial') {
+                displayQty = Math.round(totalBricks * 0.001); // rough conversion
+                displayUnit = 'bricks (est.)';
+            }
+            
+            currentResults = {
+                type: 'masonry',
+                description: `Masonry Wall ${length}×${height}m × ${thickness}mm`,
+                quantity: displayQty,
+                unit: displayUnit,
+                bricks: totalBricks,
+                volume: wallVolume,
+                waste: waste
+            };
+            
+            renderResultsPanel(`
+                <div class="space-y-4">
+                    <div>
+                        <div class="text-xs text-slate-400">TOTAL BRICKS REQUIRED</div>
+                        <div class="quantity-value text-white">${totalBricks.toLocaleString()} <span class="text-base font-normal text-slate-400">bricks</span></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-slate-950 p-3 rounded-2xl">
+                            <div class="text-orange-400">WALL VOLUME</div>
+                            <div class="font-semibold">${wallVolume.toFixed(2)} m³</div>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-2xl">
+                            <div class="text-orange-400">MORTAR (est.)</div>
+                            <div class="font-semibold">${(wallVolume * 0.3).toFixed(2)} m³</div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-[10px] text-slate-500 flex items-center gap-x-1.5">
+                        <i class="fa-solid fa-info-circle"></i>
+                        <span>Includes ${waste}% waste • Standard 10mm joints</span>
+                    </div>
+                </div>
+            `);
+        }
+        
+        function calculateSteel() {
+            const diameter = parseFloat(document.getElementById('steel-diameter').value) || 12;
+            const length = parseFloat(document.getElementById('steel-length').value) || 0;
+            const number = parseFloat(document.getElementById('steel-number').value) || 0;
+            const waste = parseFloat(document.getElementById('steel-waste').value) || 0;
+            
+            // Weight formula: (d² / 162.2) * L * N   (kg)
+            const weightPerMeter = (diameter * diameter) / 162.2;
+            const totalWeight = weightPerMeter * length * number * (1 + waste / 100);
+            
+            let displayWeight = totalWeight;
+            let displayUnit = 'kg';
+            
+            if (unitSystem === 'imperial') {
+                displayWeight = convertValue(totalWeight, 'kg', 'lb');
+                displayUnit = 'lb';
+            }
+            
+            const totalLength = length * number;
+            
+            currentResults = {
+                type: 'steel',
+                description: `Ø${diameter}mm Rebar × ${number} nos`,
+                quantity: displayWeight.toFixed(1),
+                unit: displayUnit,
+                weight: totalWeight,
+                totalLength: totalLength,
+                diameter: diameter,
+                waste: waste
+            };
+            
+            renderResultsPanel(`
+                <div class="space-y-4">
+                    <div>
+                        <div class="text-xs text-slate-400">TOTAL STEEL WEIGHT</div>
+                        <div class="quantity-value text-white">${displayWeight.toFixed(1)} <span class="text-base font-normal text-slate-400">${displayUnit}</span></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-950 px-4 py-3 rounded-2xl text-xs">
+                            <div class="text-sky-300">TOTAL LENGTH</div>
+                            <div class="font-semibold text-lg">${totalLength.toFixed(1)} m</div>
+                        </div>
+                        <div class="bg-slate-950 px-4 py-3 rounded-2xl text-xs">
+                            <div class="text-sky-300">UNIT WEIGHT</div>
+                            <div class="font-semibold text-lg">${weightPerMeter.toFixed(2)} kg/m</div>
+                        </div>
+                    </div>
+                    
+                    <div class="px-4 py-2 bg-sky-950/40 border border-sky-900/60 rounded-2xl flex justify-between text-xs">
+                        <span class="text-sky-400">Ø${diameter}mm</span> 
+                        <span class="font-mono">${number} × ${length}m</span>
+                    </div>
+                </div>
+            `);
+        }
+        
+        function calculateTiles() {
+            const length = parseFloat(document.getElementById('tiles-length').value) || 0;
+            const width = parseFloat(document.getElementById('tiles-width').value) || 0;
+            const waste = parseFloat(document.getElementById('tiles-waste').value) || 0;
+            const tileSizeStr = document.getElementById('tile-size').value;
+            const grout = parseFloat(document.getElementById('grout-joint').value) || 3;
+            
+            let tileArea = 0.36; // default 600x600mm = 0.36m²
+            
+            if (tileSizeStr === '600x600') tileArea = 0.36;
+            else if (tileSizeStr === '300x600') tileArea = 0.18;
+            else if (tileSizeStr === '300x300') tileArea = 0.09;
+            else if (tileSizeStr === 'custom') {
+                // Assume user will adjust manually, default to 0.36
+            }
+            
+            const floorArea = length * width;
+            const effectiveTileArea = tileArea * (1 - (grout / 1000)); // rough adjustment for grout
+            let numTiles = Math.ceil(floorArea / effectiveTileArea * (1 + waste / 100));
+            
+            let displayQty = numTiles;
+            let displayUnit = 'tiles';
+            
+            if (unitSystem === 'imperial') {
+                displayQty = Math.round(numTiles);
+            }
+            
+            currentResults = {
+                type: 'tiles',
+                description: `Floor Tiles ${length}×${width}m`,
+                quantity: displayQty,
+                unit: displayUnit,
+                area: floorArea,
+                tiles: numTiles,
+                waste: waste
+            };
+            
+            renderResultsPanel(`
+                <div class="space-y-4">
+                    <div>
+                        <div class="text-xs text-slate-400">TILES REQUIRED</div>
+                        <div class="quantity-value text-white">${numTiles.toLocaleString()} <span class="text-base font-normal text-slate-400">tiles</span></div>
+                    </div>
+                    
+                    <div class="bg-emerald-950/40 border border-emerald-900/60 px-4 py-3 rounded-2xl text-xs grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-emerald-400">FLOOR AREA</div>
+                            <div class="font-semibold">${floorArea.toFixed(1)} m²</div>
+                        </div>
+                        <div>
+                            <div class="text-emerald-400">COVERAGE</div>
+                            <div class="font-semibold">${(numTiles * tileArea).toFixed(1)} m²</div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-xs text-emerald-300 flex items-center">
+                        <i class="fa-solid fa-info-circle mr-1.5"></i>
+                        <span>Includes ${waste}% waste • ${grout}mm joints</span>
+                    </div>
+                </div>
+            `);
+        }
+        
+        function calculatePaint() {
+            const area = parseFloat(document.getElementById('paint-area').value) || 0;
+            const coats = parseFloat(document.getElementById('paint-coats').value) || 2;
+            const coverage = parseFloat(document.getElementById('paint-coverage').value) || 11;
+            const waste = parseFloat(document.getElementById('paint-waste').value) || 0;
+            
+            const totalArea = area * coats;
+            const liters = totalArea / coverage * (1 + waste / 100);
+            
+            let displayLiters = liters;
+            let displayUnit = 'litres';
+            
+            if (unitSystem === 'imperial') {
+                displayLiters = convertValue(liters, 'kg', 'lb'); // rough
+                displayUnit = 'gal (est.)';
+            }
+            
+            currentResults = {
+                type: 'paint',
+                description: `Wall Painting - ${coats} coats`,
+                quantity: displayLiters.toFixed(1),
+                unit: displayUnit,
+                area: area,
+                liters: liters,
+                coats: coats,
+                waste: waste
+            };
+            
+            renderResultsPanel(`
+                <div class="space-y-4">
+                    <div>
+                        <div class="text-xs text-slate-400">PAINT REQUIRED</div>
+                        <div class="quantity-value text-white">${displayLiters.toFixed(1)} <span class="text-base font-normal text-slate-400">${displayUnit}</span></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div class="bg-pink-950/30 px-3 py-2.5 rounded-2xl text-center">
+                            <div class="text-pink-300">AREA</div>
+                            <div class="font-bold">${area} m²</div>
+                        </div>
+                        <div class="bg-pink-950/30 px-3 py-2.5 rounded-2xl text-center">
+                            <div class="text-pink-300">COATS</div>
+                            <div class="font-bold">${coats}</div>
+                        </div>
+                        <div class="bg-pink-950/30 px-3 py-2.5 rounded-2xl text-center">
+                            <div class="text-pink-300">COVERAGE</div>
+                            <div class="font-bold">${coverage} m²/L</div>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+        
+        function calculateGeneral() {
+            const typeEl = document.querySelector('.general-type-option.border-violet-400');
+            const calcType = typeEl ? typeEl.dataset.type : 'area';
+            
+            let length = parseFloat(document.getElementById('general-length')?.value) || 0;
+            let width = parseFloat(document.getElementById('general-width')?.value) || 0;
+            let height = parseFloat(document.getElementById('general-height')?.value) || 0;
+            const waste = parseFloat(document.getElementById('general-waste').value) || 0;
+            const rate = parseFloat(document.getElementById('general-rate').value) || 0;
+            
+            let quantity = 0;
+            let unit = '';
+            let description = 'General ';
+            
+            if (calcType === 'area') {
+                quantity = length * width * (1 + waste / 100);
+                unit = getUnit('area');
+                description += 'Area';
+            } else if (calcType === 'volume') {
+                quantity = length * width * height * (1 + waste / 100);
+                unit = getUnit('volume');
+                description += 'Volume';
+            } else if (calcType === 'perimeter') {
+                quantity = (length + width) * 2 * (1 + waste / 100);
+                unit = getUnit('length');
+                description += 'Perimeter';
+            }
+            
+            currentResults = {
+                type: 'general',
+                description: description,
+                quantity: quantity.toFixed(2),
+                unit: unit,
+                waste: waste,
+                rate: rate
+            };
+            
+            const amount = quantity * rate;
+            
+            renderResultsPanel(`
+                <div class="space-y-4">
+                    <div>
+                        <div class="text-xs text-slate-400">${description.toUpperCase()}</div>
+                        <div class="quantity-value text-white">${quantity.toFixed(2)} <span class="text-base font-normal text-slate-400">${unit}</span></div>
+                    </div>
+                    
+                    <div class="bg-violet-950/30 border border-violet-900 px-4 py-3 rounded-2xl flex justify-between items-center">
+                        <div>
+                            <div class="text-xs text-violet-300">ESTIMATED COST</div>
+                            <div class="font-semibold text-xl">$${amount.toFixed(0)}</div>
+                        </div>
+                        <div class="text-xs text-right text-violet-300">
+                            $${rate} / ${unit}
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+        
+        function selectMasonryThickness(element, value) {
+            // Deselect all
+            document.querySelectorAll('.thickness-option').forEach(el => {
+                el.classList.remove('border-orange-400', 'bg-orange-900/10');
+                el.classList.add('border-slate-700');
+            });
+            
+            // Select current
+            element.classList.add('border-orange-400', 'bg-orange-900/10');
+            element.classList.remove('border-slate-700');
+            
+            document.getElementById('masonry-thickness').value = value;
+            calculateMasonry();
+        }
+        
+        function selectBarDiameter(dia, element) {
+            document.querySelectorAll('.bar-diameter-option').forEach(el => {
+                el.classList.remove('border-sky-400', 'bg-sky-900/20');
+                el.classList.add('border-slate-700');
+            });
+            
+            element.classList.add('border-sky-400', 'bg-sky-900/20');
+            element.classList.remove('border-slate-700');
+            
+            document.getElementById('steel-diameter').value = dia;
+            calculateSteel();
+        }
+        
+        function selectTileSize(size, element) {
+            document.querySelectorAll('.tile-size-option').forEach(el => {
+                el.classList.remove('border-emerald-400', 'bg-emerald-900/10');
+                el.classList.add('border-slate-700');
+            });
+            
+            element.classList.add('border-emerald-400', 'bg-emerald-900/10');
+            element.classList.remove('border-slate-700');
+            
+            document.getElementById('tile-size').value = size;
+            calculateTiles();
+        }
+        
+        function selectCoats(coats, element) {
+            document.querySelectorAll('.coat-option').forEach(el => {
+                el.classList.remove('border-pink-400', 'bg-pink-900/10');
+                el.classList.add('border-slate-700');
+            });
+            
+            element.classList.add('border-pink-400', 'bg-pink-900/10');
+            element.classList.remove('border-slate-700');
+            
+            document.getElementById('paint-coats').value = coats;
+            calculatePaint();
+        }
+        
+        function selectGeneralType(type, element) {
+            document.querySelectorAll('.general-type-option').forEach(el => {
+                el.classList.remove('border-violet-400', 'bg-violet-900/10');
+                el.classList.add('border-slate-700');
+            });
+            
+            element.classList.add('border-violet-400', 'bg-violet-900/10');
+            element.classList.remove('border-slate-700');
+            
+            const container = document.getElementById('general-inputs');
+            
+            let html = '';
+            
+            if (type === 'area') {
+                html = `
+                    <div class="input-wrapper col-span-1">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">LENGTH</label>
+                        <input type="number" id="general-length" value="12" step="0.1" oninput="calculateGeneral()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-2.5 text-base focus:border-violet-500">
+                        <span class="unit-badge text-xs">${getUnit('length')}</span>
+                    </div>
+                    <div class="input-wrapper col-span-1">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">WIDTH</label>
+                        <input type="number" id="general-width" value="7.5" step="0.1" oninput="calculateGeneral()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-2.5 text-base focus:border-violet-500">
+                        <span class="unit-badge text-xs">${getUnit('length')}</span>
+                    </div>
+                    <div></div>
+                `;
+            } else if (type === 'volume') {
+                html = `
+                    <div class="input-wrapper">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">LENGTH</label>
+                        <input type="number" id="general-length" value="5" step="0.1" oninput="calculateGeneral()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-2.5 text-base focus:border-violet-500">
+                        <span class="unit-badge text-xs">${getUnit('length')}</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">WIDTH</label>
+                        <input type="number" id="general-width" value="3.2" step="0.1" oninput="calculateGeneral()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-2.5 text-base focus:border-violet-500">
+                        <span class="unit-badge text-xs">${getUnit('length')}</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">HEIGHT</label>
+                        <input type="number" id="general-height" value="2.8" step="0.1" oninput="calculateGeneral()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-2.5 text-base focus:border-violet-500">
+                        <span class="unit-badge text-xs">${getUnit('length')}</span>
+                    </div>
+                `;
+            } else if (type === 'perimeter') {
+                html = `
+                    <div class="input-wrapper col-span-1">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">LENGTH</label>
+                        <input type="number" id="general-length" value="15" step="0.1" oninput="calculateGeneral()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-2.5 text-base focus:border-violet-500">
+                        <span class="unit-badge text-xs">${getUnit('length')}</span>
+                    </div>
+                    <div class="input-wrapper col-span-1">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">WIDTH</label>
+                        <input type="number" id="general-width" value="9" step="0.1" oninput="calculateGeneral()" class="calc-input w-full bg-slate-800 border border-slate-700 text-white rounded-2xl px-4 py-2.5 text-base focus:border-violet-500">
+                        <span class="unit-badge text-xs">${getUnit('length')}</span>
+                    </div>
+                    <div></div>
+                `;
+            }
+            
+            container.innerHTML = html;
+            
+            // Trigger calculation
+            setTimeout(calculateGeneral, 100);
+        }
+        
+        function renderResultsPanel(contentHTML) {
+            const panel = document.getElementById('results-panel');
+            panel.innerHTML = contentHTML;
+            
+            // Add subtle animation
+            panel.style.opacity = '0';
+            setTimeout(() => {
+                panel.style.transition = 'opacity 0.3s ease';
+                panel.style.opacity = '1';
+            }, 10);
+        }
+        
+        // ==================== BOQ FUNCTIONS ====================
+        
+        function addCurrentToBOQ() {
+            if (!currentResults || !currentResults.quantity) {
+                alert("Please complete the calculation first.");
+                return;
+            }
+            
+            const item = {
+                id: Date.now(),
+                type: currentResults.type,
+                description: currentResults.description,
+                quantity: parseFloat(currentResults.quantity),
+                unit: currentResults.unit,
+                rate: currentResults.rate || getDefaultRate(currentResults.type),
+                amount: 0
+            };
+            
+            item.amount = item.quantity * item.rate;
+            
+            boqItems.push(item);
+            
+            // Update UI
+            renderMiniBOQ();
+            updateProjectStats();
+            
+            // Success toast
+            showToast(`Added "${item.description}" to BOQ`);
+            
+            // Auto-save
+            localStorage.setItem('buildquant_boq', JSON.stringify(boqItems));
+        }
+        
+        function getDefaultRate(type) {
+            const rates = {
+                'concrete': 145,      // per m³
+                'masonry': 1.85,      // per brick
+                'steel': 2.45,        // per kg
+                'tiles': 28,          // per m²
+                'paint': 6.5,         // per litre
+                'general': 25
+            };
+            return rates[type] || 50;
+        }
+        
+        function renderMiniBOQ() {
+            const tbody = document.getElementById('mini-boq-body');
+            tbody.innerHTML = '';
+            
+            const displayItems = boqItems.slice(0, 4); // Show first 4
+            
+            displayItems.forEach(item => {
+                const row = document.createElement('tr');
+                row.className = 'boq-row text-sm';
+                row.innerHTML = `
+                    <td class="px-6 py-3 text-slate-300 font-medium">${item.description}</td>
+                    <td class="px-4 py-3 text-right font-mono text-emerald-300">${item.quantity.toFixed(1)}</td>
+                    <td class="px-4 py-3 text-right text-xs text-slate-400">${item.unit}</td>
+                    <td class="px-4 py-3 text-right font-mono">$${item.rate.toFixed(2)}</td>
+                    <td class="px-6 py-3 text-right font-semibold">$${(item.quantity * item.rate).toFixed(0)}</td>
+                    <td class="px-2 py-3">
+                        <button onclick="removeBOQItem(${item.id}, event)" class="text-red-400 hover:text-red-300 p-1">
+                            <i class="fa-solid fa-times text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            if (boqItems.length > 4) {
+                const moreRow = document.createElement('tr');
+                moreRow.innerHTML = `
+                    <td colspan="6" class="px-6 py-2 text-xs text-center text-slate-500">
+                        + ${boqItems.length - 4} more items in full BOQ
+                    </td>
+                `;
+                tbody.appendChild(moreRow);
+            }
+            
+            // Update badge
+            document.getElementById('boq-count-badge').innerHTML = boqItems.length;
+        }
+        
+        function removeBOQItem(id, e) {
+            e.stopImmediatePropagation();
+            boqItems = boqItems.filter(item => item.id !== id);
+            renderMiniBOQ();
+            updateProjectStats();
+            localStorage.setItem('buildquant_boq', JSON.stringify(boqItems));
+        }
+        
+        function showBOQ() {
+            const modal = document.getElementById('boq-modal');
+            const tbody = document.getElementById('full-boq-body');
+            tbody.innerHTML = '';
+            
+            let grandTotal = 0;
+            
+            boqItems.forEach((item, index) => {
+                const amount = item.quantity * item.rate;
+                grandTotal += amount;
+                
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-slate-800';
+                row.innerHTML = `
+                    <td class="px-5 py-4 text-xs text-slate-500 font-mono">${String(index + 1).padStart(2, '0')}</td>
+                    <td class="px-5 py-4">
+                        <div class="font-medium">${item.description}</div>
+                        <div class="text-xs text-slate-500">${item.type.toUpperCase()}</div>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                        <input type="number" value="${item.quantity}" step="0.01" 
+                               class="w-24 bg-slate-800 border border-slate-700 text-right rounded-xl px-3 py-1 text-sm focus:border-amber-500"
+                               onchange="updateBOQItem(${item.id}, 'quantity', this.value)">
+                    </td>
+                    <td class="px-5 py-4 text-right text-xs text-slate-400">${item.unit}</td>
+                    <td class="px-5 py-4 text-right">
+                        <div class="flex justify-end">
+                            <span class="text-xs text-slate-400 self-center mr-1">$</span>
+                            <input type="number" value="${item.rate}" step="0.01" 
+                                   class="w-20 bg-slate-800 border border-slate-700 text-right rounded-xl px-2 py-1 text-sm focus:border-amber-500"
+                                   onchange="updateBOQItem(${item.id}, 'rate', this.value)">
+                        </div>
+                    </td>
+                    <td class="px-5 py-4 text-right font-semibold tabular-nums">$${amount.toFixed(2)}</td>
+                    <td class="px-2 py-4">
+                        <button onclick="deleteBOQItem(${item.id})" class="text-red-400 hover:text-red-300">
+                            <i class="fa-solid fa-trash text-sm"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            document.getElementById('modal-grand-total').innerHTML = '$' + grandTotal.toLocaleString();
+            document.getElementById('modal-total-items').innerHTML = `${boqItems.length} items`;
+            document.getElementById('modal-project-name').innerHTML = document.getElementById('project-name').value;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        
+        function hideBOQ() {
+            const modal = document.getElementById('boq-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            
+            // Refresh mini view
+            renderMiniBOQ();
+        }
+        
+        function updateBOQItem(id, field, value) {
+            const item = boqItems.find(i => i.id === id);
+            if (!item) return;
+            
+            item[field] = parseFloat(value);
+            item.amount = item.quantity * item.rate;
+            
+            // Re-render modal
+            showBOQ();
+            
+            // Update mini and stats
+            renderMiniBOQ();
+            updateProjectStats();
+            
+            localStorage.setItem('buildquant_boq', JSON.stringify(boqItems));
+        }
+        
+        function deleteBOQItem(id) {
+            if (!confirm('Remove this item from the BOQ?')) return;
+            
+            boqItems = boqItems.filter(i => i.id !== id);
+            showBOQ();
+            renderMiniBOQ();
+            updateProjectStats();
+            localStorage.setItem('buildquant_boq', JSON.stringify(boqItems));
+        }
+        
+        function clearAllBOQ() {
+            if (!confirm('Clear entire Bill of Quantities?')) return;
+            boqItems = [];
+            document.getElementById('full-boq-body').innerHTML = '';
+            document.getElementById('modal-grand-total').innerHTML = '$0';
+            document.getElementById('modal-total-items').innerHTML = '0 items';
+            
+            renderMiniBOQ();
+            updateProjectStats();
+            localStorage.removeItem('buildquant_boq');
+        }
+        
+        function updateProjectStats() {
+            let total = 0;
+            let concreteVol = 0;
+            let itemCount = boqItems.length;
+            
+            boqItems.forEach(item => {
+                total += item.quantity * item.rate;
+                
+                if (item.type === 'concrete' && item.volume) {
+                    concreteVol += item.volume;
+                }
+            });
+            
+            document.getElementById('project-total').innerHTML = '$' + total.toLocaleString();
+            document.getElementById('items-count').innerHTML = itemCount;
+            document.getElementById('concrete-total').innerHTML = concreteVol.toFixed(1);
+        }
+        
+        function updateAllDisplays() {
+            // Re-calculate current if open
+            if (currentCalculator) {
+                const funcName = 'calculate' + currentCalculator.charAt(0).toUpperCase() + currentCalculator.slice(1);
+                if (typeof window[funcName] === 'function') {
+                    window[funcName]();
+                }
+            }
+            
+            // Refresh stats
+            updateProjectStats();
+        }
+        
+        function updateBOQItemRate(id, newRate) {
+            const item = boqItems.find(i => i.id === id);
+            if (item) {
+                item.rate = parseFloat(newRate);
+                item.amount = item.quantity * item.rate;
+                renderMiniBOQ();
+                updateProjectStats();
+            }
+        }
+        
+        // ==================== UTILITY FUNCTIONS ====================
+        
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-600 text-white px-5 py-3 rounded-2xl flex items-center gap-x-3 shadow-xl z-[200]`;
+            toast.innerHTML = `
+                <i class="fa-solid fa-check-circle text-emerald-400"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%, 20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+        
+        function saveProjectName() {
+            const name = document.getElementById('project-name').value;
+            localStorage.setItem('buildquant_project_name', name);
+        }
+        
+        function saveToLocalStorage() {
+            localStorage.setItem('buildquant_boq', JSON.stringify(boqItems));
+            localStorage.setItem('buildquant_project_name', document.getElementById('project-name').value);
+            
+            const btns = document.querySelectorAll('button');
+            btns.forEach(b => b.style.transition = 'all 0.1s');
+            
+            showToast('Project saved locally');
+        }
+        
+        function loadFromLocalStorage(silent = false) {
+            const savedBOQ = localStorage.getItem('buildquant_boq');
+            if (savedBOQ) {
+                boqItems = JSON.parse(savedBOQ);
+            }
+            
+            const savedName = localStorage.getItem('buildquant_project_name');
+            if (savedName) {
+                document.getElementById('project-name').value = savedName;
+            }
+            
+            renderMiniBOQ();
+            updateProjectStats();
+            
+            if (!silent) {
+                showToast('Project loaded from local storage');
+            }
+        }
+        
+        function exportToCSV() {
+            if (boqItems.length === 0) {
+                alert("No items in BOQ to export.");
+                return;
+            }
+            
+            let csv = 'Description,Quantity,Unit,Rate ($),Amount ($)\n';
+            
+            boqItems.forEach(item => {
+                const amount = item.quantity * item.rate;
+                csv += `"${item.description}",${item.quantity},${item.unit},${item.rate},${amount}\n`;
+            });
+            
+            const total = boqItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
+            csv += `\n"GRAND TOTAL",,,,"${total}"`;
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `BuildQuant_${document.getElementById('project-name').value.replace(/\s+/g, '_')}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('BOQ exported as CSV');
+        }
+        
+        function printBOQ() {
+            const printWindow = window.open('', '_blank');
+            
+            let html = `
+                <html>
+                <head>
+                    <title>BuildQuant BOQ - ${document.getElementById('project-name').value}</title>
+                    <style>
+                        body { font-family: system-ui, Arial; padding: 40px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; }
+                        th { background: #f8fafc; font-weight: 600; }
+                        .total-row { font-weight: bold; background: #fefce8; }
+                        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+                        .logo { font-size: 28px; font-weight: 700; color: #334155; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div>
+                            <div class="logo">BuildQuant</div>
+                            <div style="color:#64748b; font-size:14px;">Construction Quantities Calculator</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:18px; font-weight:600;">${document.getElementById('project-name').value}</div>
+                            <div style="color:#64748b; font-size:12px;">Printed: ${new Date().toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    
+                    <h2 style="margin-bottom:10px;">Bill of Quantities</h2>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:5%">#</th>
+                                <th>Description</th>
+                                <th style="width:12%; text-align:right;">Quantity</th>
+                                <th style="width:10%">Unit</th>
+                                <th style="width:15%; text-align:right;">Rate ($)</th>
+                                <th style="width:18%; text-align:right;">Amount ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            let grandTotal = 0;
+            boqItems.forEach((item, i) => {
+                const amount = item.quantity * item.rate;
+                grandTotal += amount;
+                
+                html += `
+                    <tr>
+                        <td>${i+1}</td>
+                        <td>${item.description}</td>
+                        <td style="text-align:right;">${item.quantity.toFixed(2)}</td>
+                        <td>${item.unit}</td>
+                        <td style="text-align:right;">${item.rate.toFixed(2)}</td>
+                        <td style="text-align:right; font-weight:600;">${amount.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="5" style="text-align:right; padding-right:20px;">GRAND TOTAL</td>
+                                <td style="text-align:right; font-size:18px; font-weight:700;">$${grandTotal.toFixed(2)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    
+                    <div style="margin-top:60px; font-size:11px; color:#64748b; text-align:center;">
+                        Generated with BuildQuant • Professional Construction Quantities Calculator
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(html);
+            printWindow.document.close();
+            
+            setTimeout(() => {
+                printWindow.print();
+            }, 600);
+        }
+        
+        function showSettings() {
+            const modalHTML = `
+                <div class="fixed inset-0 bg-black/70 z-[200] flex items-center justify-center p-6" onclick="this.remove()">
+                    <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-8">
+                        <div class="flex justify-between items-start mb-6">
+                            <div>
+                                <span class="font-semibold text-xl">Settings</span>
+                                <div class="text-xs text-slate-400">Application Preferences</div>
+                            </div>
+                            <button onclick="event.target.closest('.fixed').remove()" class="text-slate-400 hover:text-white">
+                                <i class="fa-solid fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-6 text-sm">
+                            <div>
+                                <div class="font-semibold mb-2 text-slate-300">Default Waste Factors</div>
+                                <div class="grid grid-cols-2 gap-4 text-xs">
+                                    <div class="flex justify-between bg-slate-800 px-4 py-2 rounded-2xl">
+                                        <span>Concrete</span> <span class="font-mono text-amber-400">5%</span>
+                                    </div>
+                                    <div class="flex justify-between bg-slate-800 px-4 py-2 rounded-2xl">
+                                        <span>Masonry</span> <span class="font-mono text-orange-400">8%</span>
+                                    </div>
+                                    <div class="flex justify-between bg-slate-800 px-4 py-2 rounded-2xl">
+                                        <span>Steel</span> <span class="font-mono text-sky-400">3%</span>
+                                    </div>
+                                    <div class="flex justify-between bg-slate-800 px-4 py-2 rounded-2xl">
+                                        <span>Tiles</span> <span class="font-mono text-emerald-400">7%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="font-semibold mb-2 text-slate-300">Data Management</div>
+                                <div class="flex gap-3">
+                                    <button onclick="localStorage.clear(); location.reload()" class="flex-1 py-2.5 border border-red-900/60 text-red-400 text-xs rounded-2xl hover:bg-red-900/10 transition-colors">
+                                        CLEAR ALL DATA
+                                    </button>
+                                    <button onclick="event.target.closest('.fixed').remove(); saveToLocalStorage()" class="flex-1 py-2.5 bg-emerald-600 text-xs rounded-2xl font-semibold">
+                                        FORCE SAVE
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="text-[10px] text-center text-slate-500 pt-2">
+                                BuildQuant v2.4.1 • All data stored locally in browser
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        function resetCurrentCalculator() {
+            const panel = document.getElementById('calculator-panel');
+            const type = currentCalculator;
+            
+            // Re-render the same calculator
+            renderCalculator(type);
+            
+            // Clear results panel
+            document.getElementById('results-panel').innerHTML = `
+                <div class="text-center py-8 text-slate-500">
+                    <i class="fa-solid fa-calculator text-4xl mb-3 opacity-40"></i>
+                    <div class="text-sm">Enter values to see live results</div>
+                </div>
+            `;
+            
+            currentResults = {};
+        }
+        
+        // Initialize on load
+        window.onload = function() {
+            initializeApp();
+        }
+        
+        // Expose some functions to console for debugging
+        window.BuildQuant = {
+            reset: () => location.reload(),
+            exportBOQ: () => exportToCSV(),
+            getBOQ: () => boqItems
+        };
+    </script>
+</body>
+</html>
